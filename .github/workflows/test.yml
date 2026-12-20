@@ -15,4 +15,13 @@ jobs:
     - name: Verify that the Docker image for the action builds
       run: docker build . --file Dockerfile
     - name: Integration test 1
+      id: integration_1
+      # No token or project URL is given, so the update job should fail, and
+      # so should the action.
+      continue-on-error: true
       uses: ./
+    - name: Verify that the action failed when the update job failed
+      if: steps.integration_1.outcome != 'failure'
+      run: |
+        echo "Expected the action to fail, but outcome was ${{ steps.integration_1.outcome }}"
+        exit 1
